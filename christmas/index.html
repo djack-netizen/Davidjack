@@ -185,7 +185,6 @@ canvas#wheel{position:absolute;inset:6.5%;width:87%;height:87%;border-radius:50%
 .swap-arrow{width:clamp(34px,6vw,58px);height:auto;margin-top:4px;animation:arrowBob 1.2s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(90,5,10,.4))}
 @keyframes arrowBob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 .swap-meta{margin-top:8px;font:700 11px Poppins;color:var(--cream);white-space:nowrap}
-.swap-add{background:none;border:0;color:var(--gold);font:700 11px Poppins;text-decoration:underline;cursor:pointer;padding:0}
 .frame-in.flip{animation:flip .6s ease-in-out}
 @keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
 .frame{perspective:900px}
@@ -254,13 +253,11 @@ footer{text-align:center;font-size:12px;opacity:.8;margin-top:40px;padding-botto
     </div>
     <div class="swapper">
       <button class="swap-btn" id="swapBtn">Click to swap the<br>Family Member!</button>
-      <div class="swap-meta"><span id="swapCount">1 / 1</span> · <button class="swap-add" id="swapAdd">+ Add a photo</button></div>
+      <div class="swap-meta"><span id="swapCount">1 / 1</span></div>
       <svg class="swap-arrow" viewBox="0 0 80 110" aria-hidden="true">
         <path d="M58 6 C78 30 70 56 44 70 C30 78 26 88 30 98" fill="none" stroke="#FFF4DE" stroke-width="7" stroke-linecap="round"/>
         <path d="M16 88 L30 104 L44 90" fill="none" stroke="#FFF4DE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      
-      <input type="file" id="swapFile" accept="image/*" hidden>
     </div>
   </div>
 
@@ -739,31 +736,20 @@ $("elfBtn").addEventListener("click",()=>{
 // Built-in library: add more photos to the photos list (cutout:true for transparent PNG/WebP cutouts).
 const LIBRARY=[
   {src:"jacks.webp", alt:"The Jacks in Christmas sweaters with their dog", cutout:true},
-  {src:"maverick.webp", alt:"Maverick the Elf", cutout:true}
+  {src:"maverick.webp", alt:"Maverick the Elf", cutout:true},
+  {src:"izzy.webp", alt:"Izzy the Elf", cutout:true}
 ];
 const famImg=document.querySelector(".frame-in .fam");
-let added=store.get("famLib",[]), famIdx=0;
-function allPhotos(){return LIBRARY.concat(added.map(src=>({src,alt:"Family photo",cutout:false})))}
+let famIdx=0;
+function allPhotos(){return LIBRARY}
 function showFam(i,animate){
   const list=allPhotos(); famIdx=(i+list.length)%list.length; const p=list[famIdx];
   const apply=()=>{famImg.src=p.src;famImg.alt=p.alt;famImg.classList.toggle("custom",!p.cutout)};
   if(animate){const fi=document.querySelector(".frame-in");fi.classList.remove("flip");void fi.offsetWidth;fi.classList.add("flip");setTimeout(apply,300)}else apply();
   $("swapCount").textContent=(famIdx+1)+" / "+list.length;
 }
-$("swapBtn").onclick=()=>{ if(allPhotos().length<2){$("swapFile").click();return} audio(); sfx.snack(); showFam(famIdx+1,true); };
-$("swapAdd").onclick=()=>$("swapFile").click();
-$("swapFile").onchange=e=>{
-  const f=e.target.files[0]; if(!f)return;
-  const im=new Image(); im.onload=()=>{
-    const max=800, sc=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas");
-    c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc); c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-    added.push(c.toDataURL("image/jpeg",.82)); if(added.length>8)added.shift();
-    try{localStorage.setItem("xmw_famLib",JSON.stringify(added))}catch(err){added.shift();store.set("famLib",added)}
-    URL.revokeObjectURL(im.src); showFam(allPhotos().length-1,true); confetti(120); sfx.movie();
-  };
-  im.src=URL.createObjectURL(f); e.target.value="";
-};
-try{localStorage.removeItem("xmw_fam")}catch(e){}
+$("swapBtn").onclick=()=>{ audio(); sfx.snack(); showFam(famIdx+1,true); };
+try{localStorage.removeItem("xmw_fam");localStorage.removeItem("xmw_famLib")}catch(e){}
 showFam(0,false);
 
 /* ---------- boot ---------- */
