@@ -129,13 +129,29 @@ canvas#wheel{position:absolute;inset:6.5%;width:87%;height:87%;border-radius:50%
   box-shadow:0 10px 0 var(--red-ink),0 30px 60px rgba(0,0,0,.35);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
 .card .kicker{display:inline-block;background:var(--green);color:var(--cream);font:700 12px Poppins;letter-spacing:.25em;text-transform:uppercase;padding:6px 14px;border-radius:999px}
-.card h3{text-transform:uppercase;font-family:'Luckiest Guy';font-weight:400;font-size:clamp(34px,8vw,52px);line-height:.95;margin:16px 0 8px;color:var(--red);text-shadow:3px 3px 0 #F3C9C0}
+.card h3{text-transform:uppercase;font-family:'Luckiest Guy';font-weight:400;font-size:clamp(38px,10vw,56px);line-height:.95;margin:16px 0 8px;color:var(--red);text-shadow:3px 3px 0 #F3C9C0}
 .card .meta{font:700 13px Poppins;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
 .card .msg{font-size:15px;margin-top:10px;line-height:1.45}
 .duo{display:grid;gap:10px;margin:16px 0 4px}
 .duo .slot{background:#fff;border-radius:14px;padding:14px;box-shadow:inset 0 0 0 3px var(--red);font-family:'Archivo Black';font-size:clamp(16px,4vw,22px);color:var(--red-ink);min-height:62px;display:grid;place-items:center}
 .duo .slot small{display:block;font:700 11px Poppins;letter-spacing:.12em;color:var(--green);text-transform:uppercase}
 .duo .and{text-transform:uppercase;font-family:'Luckiest Guy';font-size:22px;color:var(--green)}
+.where{margin-top:16px;background:#fff;border-radius:16px;padding:12px 12px 14px;box-shadow:inset 0 0 0 2px #F1D9C8}
+.where .wl{font:700 11px Poppins;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.svc{color:#fff;font:700 13px Poppins;padding:6px 12px;border-radius:999px}
+.svc.none{background:#fff;color:var(--red-ink);box-shadow:inset 0 0 0 2px var(--red-ink)}
+.links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.lnk{font:700 13px Poppins;text-decoration:none;padding:9px 14px;border-radius:999px}
+.lnk.yt{background:#FF0033;color:#fff;box-shadow:0 3px 0 #A80022}
+.lnk.jw{color:var(--red-ink);box-shadow:inset 0 0 0 2px var(--red-ink)}
+.where.compact{margin-top:8px;padding:8px;box-shadow:none;background:transparent}
+.where.compact .wl{display:none}
+.where.compact .svc{font-size:11px;padding:4px 9px}
+.where.compact .lnk{font-size:11px;padding:6px 10px}
+.where.compact .links{margin-top:8px}
+.note{font-size:11px;opacity:.6;margin-top:8px}
+.card{max-height:calc(100vh - 36px);overflow-y:auto}
 .card .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .btn{border:0;border-radius:999px;padding:12px 22px;font:700 14px Poppins;cursor:pointer}
 .btn.primary{background:var(--red);color:var(--cream);box-shadow:0 4px 0 var(--red-ink)}
@@ -228,6 +244,20 @@ const MOVIES = [
  ["The Bishop's Wife",1947,"Classic"],["Tokyo Godfathers",2003,"Animated"],["Krampus",2015,"Horror"],["The Grinch",2018,"Animated","The Grinch ('18)"]
 ].map((m,i)=>({rank:i+1,title:m[0],year:m[1],tag:m[2],short:m[3]||m[0]}));
 
+const STREAM = {1:["Prime Video","Peacock","Paramount+"],2:["HBO Max","Prime Video"],3:["HBO Max","Hulu"],4:["Disney+"],5:["Disney+","Prime Video"],
+ 6:["Hulu","Prime Video"],7:["HBO Max","Hulu"],8:["Disney+"],9:["Disney+"],10:["Prime Video"],11:["Apple TV+"],12:["Disney+"],13:["HBO Max"],
+ 14:["HBO Max"],15:["Peacock"],16:["Paramount+"],17:["Peacock"],18:["HBO Max"],21:["Hulu"],23:["Peacock"],24:["Netflix"],25:["Paramount+"],
+ 26:["HBO Max"],28:["Prime Video"],29:["Disney+"],30:["Hulu","Disney+"],31:["Hulu"],32:["HBO Max"],33:["Peacock"],35:["Disney+"],39:["Disney+"],
+ 42:["Hulu"],44:["Disney+"],46:["Prime Video"],48:["Hoopla (free)"],49:["Peacock"],50:["Peacock","Netflix"]};
+const SVC_COLORS={"Netflix":"#E50914","Disney+":"#113CCF","HBO Max":"#5B2BE0","Hulu":"#1CA35A","Prime Video":"#1399FF","Peacock":"#111111","Paramount+":"#0064FF","Apple TV+":"#111111","Hoopla (free)":"#E2552D"};
+const trailerURL=m=>"https://www.youtube.com/results?search_query="+encodeURIComponent(m.title+" "+m.year+" official trailer");
+const watchURL=m=>"https://www.justwatch.com/us/search?q="+encodeURIComponent(m.title);
+function whereHTML(m,compact){
+  const svcs=STREAM[m.rank];
+  const pills=svcs?svcs.map(v=>`<span class="svc" style="background:${SVC_COLORS[v]||"#0F8A5C"}">${esc(v)}</span>`).join(""):`<span class="svc none">Rent or buy</span>`;
+  return `<div class="where${compact?" compact":""}"><div class="wl">Stream it on</div><div class="pills">${pills}</div>
+   <div class="links"><a class="lnk yt" href="${trailerURL(m)}" target="_blank" rel="noopener">▶ Watch the trailer</a><a class="lnk jw" href="${watchURL(m)}" target="_blank" rel="noopener">All watch options</a></div></div>`;
+}
 const SPECIALS = {
   again:{label:"TRY AGAIN", color:"#FFFFFF", text:"#E3262A"},
   double:{label:"DOUBLE FEATURE", color:"#FFD23F", text:"#8E0E14"},
@@ -386,8 +416,8 @@ const ICONS={
 function showMovie(m){
   openModal(`${ICONS.star}<span class="kicker">Tonight's pick</span>
    <h3>${esc(m.title)}</h3><div class="meta">${m.year} · ${esc(m.tag)} · #${m.rank} on the Nice List</div>
-   <p class="msg">Blankets on. Lights off. Phones down.</p>
-   <div class="btns"><button class="btn primary" data-act="close">Let's watch it</button><button class="btn sec" data-act="seen" data-rank="${m.rank}">Seen it, remove it</button></div>`);
+   <p class="msg">Blankets on. Lights off. Phones down.</p>${whereHTML(m)}
+   <div class="btns"><button class="btn primary" data-act="close">Let's watch it</button><button class="btn sec" data-act="seen" data-rank="${m.rank}">Seen it, remove it</button></div><p class="note">Streaming in the US as of December 2026. Services change, so tap All watch options to double-check.</p>`);
 }
 function showAgain(){
   openModal(`${ICONS.again}<span class="kicker">Not so fast</span><h3>Try Again!</h3>
@@ -415,7 +445,7 @@ function rollDouble(){
     n++;
     if(n<steps){ s1.textContent=list[Math.random()*list.length|0].title; if(n<steps)s2.textContent=list[Math.random()*list.length|0].title; sfx.shuffle(); setTimeout(step,40+n*n*0.6); }
     else{
-      const fmt=(m,k)=>`<div><small>Movie ${k} · ${m.year}</small>${esc(m.title)}</div>`;
+      const fmt=(m,k)=>`<div><small>Movie ${k} · ${m.year}</small>${esc(m.title)}${whereHTML(m,true)}</div>`;
       s1.innerHTML=fmt(pick[0],1); s2.innerHTML=fmt(pick[1],2); sfx.movie(); confetti(140);
       addHistory("Double: "+pick[0].title+" + "+pick[1].title); $("dbtns").style.visibility="visible";
     }
