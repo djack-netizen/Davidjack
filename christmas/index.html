@@ -414,7 +414,7 @@ const ICONS={
   film:`<svg class="icon" viewBox="0 0 100 100"><rect x="10" y="22" width="80" height="56" rx="8" fill="#0F8A5C" stroke="#8E0E14" stroke-width="4"/><g fill="#FFF4DE">${[18,32,46,60,74].map(x=>`<rect x="${x}" y="27" width="8" height="7" rx="2"/><rect x="${x}" y="66" width="8" height="7" rx="2"/>`).join("")}</g><rect x="20" y="38" width="26" height="24" rx="3" fill="#FFD23F"/><rect x="54" y="38" width="26" height="24" rx="3" fill="#FFD23F"/></svg>`
 };
 function showMovie(m){
-  openModal(`${ICONS.star}<span class="kicker">Tonight's pick</span>
+  openModal(`${ICONS.star}<span class="kicker">Your Christmas movie pick is</span>
    <h3>${esc(m.title)}</h3><div class="meta">${m.year} · ${esc(m.tag)} · #${m.rank} on the Nice List</div>
    <p class="msg">Blankets on. Lights off. Phones down.</p>${whereHTML(m)}
    <div class="btns"><button class="btn primary" data-act="close">Let's watch it</button><button class="btn sec" data-act="seen" data-rank="${m.rank}">Seen it, remove it</button></div><p class="note">Streaming in the US as of December 2026. Services change, so tap All watch options to double-check.</p>`);
