@@ -168,6 +168,11 @@ canvas#wheel{position:absolute;inset:6.5%;width:87%;height:87%;border-radius:50%
 .elf-btn .lbl{line-height:1.05;text-align:left}
 .elf-btn .lbl small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 /* spy elf */
+.scroll .cord{position:absolute;top:-69px;left:0;right:0;height:72px;background:#C9A66B;pointer-events:none}
+.scroll .cord.l{clip-path:polygon(calc(50% - 37px) 0,calc(50% - 33px) 0,12px 100%,7px 100%)}
+.scroll .cord.r{clip-path:polygon(calc(50% + 33px) 0,calc(50% + 37px) 0,calc(100% - 7px) 100%,calc(100% - 12px) 100%)}
+.nvglow{animation:nvpulse 1.8s ease-in-out infinite}
+@keyframes nvpulse{0%,100%{opacity:.25}50%{opacity:.6}}
 .spy{position:fixed;top:0;right:max(10px,3vw);width:min(270px,72vw);z-index:15;display:flex;flex-direction:column;align-items:center;
   transform:translateY(calc(-100% - 20px));pointer-events:none}
 .spy.down{transform:translateY(var(--drop,70px));transition:transform 1.5s cubic-bezier(.25,1.35,.45,1)}
@@ -177,8 +182,8 @@ canvas#wheel{position:absolute;inset:6.5%;width:87%;height:87%;border-radius:50%
 .spy .swing{display:flex;flex-direction:column;align-items:center;transform-origin:50% -60px}
 .spy.down .swing{animation:sway 3.2s ease-in-out 1.4s infinite}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.spy .elf{width:96px;height:auto;position:relative;z-index:2;filter:drop-shadow(0 6px 0 rgba(90,5,10,.35))}
-.scroll{position:relative;margin-top:-18px;width:100%;pointer-events:auto;cursor:pointer;transform-origin:50% 0;transform:scaleY(0);
+.spy .elf{width:110px;height:auto;position:relative;z-index:2;filter:drop-shadow(0 6px 0 rgba(90,5,10,.35))}
+.scroll{position:relative;margin-top:14px;width:100%;pointer-events:auto;cursor:pointer;transform-origin:50% 0;transform:scaleY(0);
   transition:transform .55s cubic-bezier(.3,1.4,.5,1) 1.2s}
 .spy.down .scroll{transform:scaleY(1)}
 .spy.up .scroll{transform:scaleY(0);transition-delay:0s;transition-duration:.25s}
@@ -260,46 +265,66 @@ footer{text-align:center;font-size:12px;opacity:.8;margin-top:40px;padding-botto
 </main>
 
 <button class="elf-btn" id="elfBtn" aria-label="Call the elf for a fun fact">
-  <svg viewBox="20 0 80 100" aria-hidden="true"><path d="M30 66 L16 56 L32 78 Z" fill="#F5C39E"/><path d="M90 66 L104 56 L88 78 Z" fill="#F5C39E"/><circle cx="60" cy="72" r="26" fill="#F5C39E"/><path d="M34 66 H86" stroke="#2B2B2B" stroke-width="6"/><circle cx="48" cy="68" r="10" fill="#8EE3F5" stroke="#3A3A3A" stroke-width="4"/><circle cx="72" cy="68" r="10" fill="#8EE3F5" stroke="#3A3A3A" stroke-width="4"/><path d="M50 86 Q60 94 70 86" stroke="#8E0E14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 52 C38 20 64 4 92 14 C80 18 74 28 88 52 Z" fill="#0F8A5C"/><circle cx="94" cy="14" r="7" fill="#FFD23F"/><rect x="28" y="46" width="64" height="12" rx="6" fill="#FFF4DE"/></svg>
+  <svg viewBox="20 0 80 100" aria-hidden="true"><path d="M30 66 L16 56 L32 78 Z" fill="#F5C39E"/><path d="M90 66 L104 56 L88 78 Z" fill="#F5C39E"/><circle cx="60" cy="72" r="26" fill="#F5C39E"/><path d="M34 66 H86" stroke="#2B2B2B" stroke-width="6"/><circle cx="48" cy="68" r="10" fill="#4CFF6E" stroke="#2F3A33" stroke-width="5"/><circle cx="72" cy="68" r="10" fill="#4CFF6E" stroke="#2F3A33" stroke-width="5"/><path d="M50 86 Q60 94 70 86" stroke="#8E0E14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 52 C38 20 64 4 92 14 C80 18 74 28 88 52 Z" fill="#0F8A5C"/><circle cx="94" cy="14" r="7" fill="#FFD23F"/><rect x="28" y="46" width="64" height="12" rx="6" fill="#FFF4DE"/></svg>
   <span class="lbl"><small>Call the elf</small>Fun fact!</span>
 </button>
 <div class="spy" id="spy" aria-live="polite">
   <div class="rope"></div>
   <div class="swing">
-  <svg class="elf" viewBox="0 0 120 170" aria-hidden="true">
+  <svg class="elf" viewBox="0 0 120 210" aria-hidden="true">
+    <defs>
+      <radialGradient id="nv" cx="40%" cy="38%" r="65%"><stop offset="0" stop-color="#D8FFC4"/><stop offset=".45" stop-color="#4CFF6E"/><stop offset="1" stop-color="#0A8A30"/></radialGradient>
+    </defs>
     <!-- rope behind -->
     <path d="M60 0V128" stroke="#C9A66B" stroke-width="4"/>
-    <!-- arms -->
-    <path d="M38 112 C26 124 26 142 34 158" stroke="#E3262A" stroke-width="13" fill="none" stroke-linecap="round"/>
-    <path d="M82 112 C94 124 94 142 86 158" stroke="#E3262A" stroke-width="13" fill="none" stroke-linecap="round"/>
-    <circle cx="34" cy="160" r="8" fill="#F5C39E"/><circle cx="86" cy="160" r="8" fill="#F5C39E"/>
+    <!-- legs: striped stockings -->
+    <g stroke-linecap="round">
+      <path d="M50 146 L44 190" stroke="#FFF4DE" stroke-width="12"/>
+      <path d="M50 146 L44 190" stroke="#E3262A" stroke-width="12" stroke-dasharray="6 6"/>
+      <path d="M70 146 L76 190" stroke="#FFF4DE" stroke-width="12"/>
+      <path d="M70 146 L76 190" stroke="#E3262A" stroke-width="12" stroke-dasharray="6 6"/>
+    </g>
+    <!-- curly elf shoes -->
+    <path d="M50 186 C44 196 34 200 24 196 C20 194 20 188 26 189 C30 190 32 187 34 185 Z" fill="#0F8A5C" stroke="#0A6343" stroke-width="2"/>
+    <circle cx="23" cy="189" r="4" fill="#FFD23F"/>
+    <path d="M70 186 C76 196 86 200 96 196 C100 194 100 188 94 189 C90 190 88 187 86 185 Z" fill="#0F8A5C" stroke="#0A6343" stroke-width="2"/>
+    <circle cx="97" cy="189" r="4" fill="#FFD23F"/>
+    <!-- arms reaching down to the scroll cords -->
+    <path d="M40 110 C30 122 24 136 22 148" stroke="#E3262A" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M80 110 C90 122 96 136 98 148" stroke="#E3262A" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <circle cx="22" cy="151" r="7.5" fill="#F5C39E"/><circle cx="98" cy="151" r="7.5" fill="#F5C39E"/>
     <!-- body -->
-    <path d="M36 102 Q60 94 84 102 L90 150 Q60 158 30 150 Z" fill="#E3262A"/>
+    <path d="M36 102 Q60 94 84 102 L88 148 Q60 156 32 148 Z" fill="#E3262A"/>
     <path d="M38 102 l6 8 6-8 6 8 4-8 4 8 6-8 6 8 6-8" fill="#0F8A5C" stroke="#0F8A5C" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M32 140 l7 8 7-8 7 8 7-8 7 8 7-8 7 8 7-8" fill="#0F8A5C" stroke="#0F8A5C" stroke-width="3" stroke-linejoin="round"/>
     <!-- harness -->
-    <path d="M40 106 L80 136 M80 106 L40 136" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round"/>
-    <rect x="31" y="132" width="58" height="9" rx="3" fill="#2B2B2B"/>
-    <rect x="53" y="130" width="14" height="13" rx="3" fill="#FFD23F" stroke="#8E0E14" stroke-width="2"/>
-    <path d="M60 122 a6 7 0 1 1 0.1 0" fill="none" stroke="#9AA3AD" stroke-width="3.5"/>
+    <path d="M40 106 L80 134 M80 106 L40 134" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round"/>
+    <rect x="32" y="128" width="56" height="9" rx="3" fill="#2B2B2B"/>
+    <rect x="53" y="126" width="14" height="13" rx="3" fill="#FFD23F" stroke="#8E0E14" stroke-width="2"/>
+    <path d="M60 118 a6 7 0 1 1 0.1 0" fill="none" stroke="#9AA3AD" stroke-width="3.5"/>
     <!-- ears -->
     <path d="M30 66 L12 54 L32 80 Z" fill="#F5C39E" stroke="#D99B72" stroke-width="2"/>
     <path d="M90 66 L108 54 L88 80 Z" fill="#F5C39E" stroke="#D99B72" stroke-width="2"/>
     <!-- head -->
     <circle cx="60" cy="72" r="28" fill="#F5C39E"/>
-    <circle cx="44" cy="84" r="5" fill="#F29C9C" opacity=".7"/><circle cx="76" cy="84" r="5" fill="#F29C9C" opacity=".7"/>
-    <path d="M50 88 Q60 97 70 88" stroke="#8E0E14" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <!-- goggles -->
+    <circle cx="44" cy="85" r="5" fill="#F29C9C" opacity=".7"/><circle cx="76" cy="85" r="5" fill="#F29C9C" opacity=".7"/>
+    <path d="M50 89 Q60 98 70 89" stroke="#8E0E14" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- night-vision goggles -->
     <path d="M32 66 H88" stroke="#2B2B2B" stroke-width="7"/>
-    <circle cx="48" cy="68" r="11" fill="#8EE3F5" stroke="#3A3A3A" stroke-width="4.5"/>
-    <circle cx="72" cy="68" r="11" fill="#8EE3F5" stroke="#3A3A3A" stroke-width="4.5"/>
-    <circle cx="48" cy="69" r="3.5" fill="#1D2B36"/><circle cx="72" cy="69" r="3.5" fill="#1D2B36"/>
-    <path d="M42 63 l4 -3 M66 63 l4 -3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    <circle class="nvglow" cx="48" cy="68" r="15" fill="#39FF6A" opacity=".35"/>
+    <circle class="nvglow" cx="72" cy="68" r="15" fill="#39FF6A" opacity=".35"/>
+    <rect x="35" y="55" width="26" height="26" rx="9" fill="#2F3A33"/>
+    <rect x="59" y="55" width="26" height="26" rx="9" fill="#2F3A33"/>
+    <circle cx="48" cy="68" r="9.5" fill="url(#nv)" stroke="#1A231D" stroke-width="2.5"/>
+    <circle cx="72" cy="68" r="9.5" fill="url(#nv)" stroke="#1A231D" stroke-width="2.5"/>
+    <path d="M44 64 l3 -2 M68 64 l3 -2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
     <!-- hat -->
     <path d="M32 52 C38 20 64 4 92 14 C80 18 74 28 88 52 Z" fill="#0F8A5C"/>
     <circle cx="94" cy="14" r="7" fill="#FFD23F" stroke="#F2A900" stroke-width="2"/>
     <rect x="28" y="46" width="64" height="12" rx="6" fill="#FFF4DE"/>
   </svg>
   <div class="scroll" id="scroll" role="button" tabindex="0" aria-label="Christmas movie fun fact. Tap to send the elf back up.">
+    <div class="cord l"></div><div class="cord r"></div>
     <div class="rod"></div>
     <div class="paper"><div class="ff">Fun Fact!</div><div class="ft" id="factText"></div><div class="fm" id="factMovie"></div><div class="tap">Tap to send the elf back up</div></div>
     <div class="rod"></div>
