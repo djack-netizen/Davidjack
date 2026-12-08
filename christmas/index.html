@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Movie Wheel</title>
+<meta name="description" content="Spin the wheel, pick a Christmas movie. 50 all-time favorites, double features, snack runs and second chances.">
+<meta property="og:title" content="Christmas Movie Wheel">
+<meta property="og:description" content="Spin it. Watch it. Someone's getting snacks.">
+<meta name="theme-color" content="#E3262A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23E3262A'/%3E%3Cpath d='M50 14l10 24 26 2-20 17 6 26-22-14-22 14 6-26-20-17 26-2z' fill='%23FFD23F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/luckiest-guy@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo-black@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/poppins@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/poppins@5/700.css">
+<style>
+:root{
+  --red:#E3262A; --red-deep:#B5141B; --red-ink:#8E0E14;
+  --cream:#FFF4DE; --green:#0F8A5C; --green-deep:#0A6343;
+  --gold:#FFD23F; --gold-deep:#F2A900; --teal:#2BB59A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:Poppins,system-ui,sans-serif;color:var(--cream);
+  background:radial-gradient(ellipse at 50% 35%, #EE3B3B 0%, var(--red) 45%, #C91A20 100%);
+  overflow-x:hidden;
+}
+#decor{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.page{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:18px 18px 60px}
+
+/* top bar, a nod to the game-box corners */
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.badge{display:flex;align-items:center;gap:8px;font-family:'Archivo Black';font-size:13px;line-height:1.05;letter-spacing:.02em}
+.badge .big{font-size:26px}
+.badge svg{width:34px;height:34px}
+.tab{background:var(--green);color:var(--cream);font-family:Poppins;font-weight:700;font-size:12px;letter-spacing:.35em;padding:8px 14px;border-radius:0 0 0 10px;text-transform:uppercase;box-shadow:0 4px 0 var(--green-deep)}
+.mute{background:none;border:2px solid var(--cream);color:var(--cream);border-radius:999px;padding:6px 12px;font:700 12px Poppins;cursor:pointer;margin-top:8px}
+
+/* title */
+h1{text-transform:uppercase;font-family:'Luckiest Guy',cursive;font-weight:400;text-align:center;line-height:.86;margin:10px 0 4px;transform:rotate(-5deg)}
+h1 span{display:block;color:var(--cream);
+  text-shadow:4px 4px 0 var(--red-deep),8px 8px 0 var(--red-ink),0 0 30px rgba(0,0,0,.08)}
+h1 .l1{font-size:clamp(46px,9.5vw,104px)}
+h1 .l2{font-size:clamp(46px,9.5vw,104px);margin-left:6%}
+.ribbon{position:relative;margin:26px auto 0;width:fit-content;max-width:min(94%,560px);background:var(--red-deep);
+  padding:10px 34px;font-family:'Archivo Black';font-size:clamp(13px,2.2vw,20px);text-align:center;line-height:1.15;
+  clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%);text-transform:uppercase;letter-spacing:.01em}
+
+/* players */
+.players{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:22px auto 6px}
+.player{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.12);border-radius:999px;padding:6px 8px 6px 14px}
+.player label{font:700 11px Poppins;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.player input{width:120px;border:0;border-radius:999px;padding:7px 12px;font:700 14px Poppins;color:var(--red-ink);background:var(--cream);outline:none}
+.player.p1 input{box-shadow:inset 0 0 0 3px var(--gold)}
+.swap{width:38px;height:38px;border-radius:50%;border:0;background:var(--gold);color:var(--red-ink);font:900 18px Poppins;cursor:pointer;box-shadow:0 3px 0 var(--gold-deep)}
+.turn{text-align:center;font-family:'Archivo Black';font-size:15px;margin-top:6px;min-height:20px}
+.turn b{color:var(--gold)}
+
+/* wheel */
+.stage{display:grid;place-items:center;margin-top:16px}
+.wheel-wrap{position:relative;width:min(88vw,600px);aspect-ratio:1}
+.rim{position:absolute;inset:0;border-radius:50%;background:var(--red-ink);
+  box-shadow:0 14px 0 rgba(90,5,10,.55),0 30px 60px rgba(60,0,0,.35),inset 0 0 0 6px #6E0A0F}
+.bulb{position:absolute;width:3.2%;height:3.2%;border-radius:50%;transform:translate(-50%,-50%);background:var(--cream);box-shadow:0 0 8px 2px rgba(255,244,222,.7)}
+.bulb.g{background:var(--gold);box-shadow:0 0 8px 2px rgba(255,210,63,.75)}
+.wheel-wrap .bulb{animation:blink 1.6s infinite}
+.wheel-wrap .bulb.g{animation-delay:.8s}
+.wheel-wrap.spinning .bulb{animation-duration:.28s}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.35}}
+canvas#wheel{position:absolute;inset:6.5%;width:87%;height:87%;border-radius:50%;will-change:transform}
+.pointer{position:absolute;left:50%;top:-3.5%;width:11%;transform:translateX(-50%);z-index:5;transform-origin:50% 22%;filter:drop-shadow(0 4px 0 rgba(90,5,10,.5))}
+.pointer.tick{animation:flap .12s ease-out}
+@keyframes flap{0%{transform:translateX(-50%) rotate(0)}40%{transform:translateX(-50%) rotate(-14deg)}100%{transform:translateX(-50%) rotate(0)}}
+.hub{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;cursor:pointer;z-index:4;
+  background:radial-gradient(circle at 35% 30%,#FFFDF6,var(--cream) 55%,#F3DFB8);color:var(--red);
+  font-family:'Luckiest Guy';font-size:clamp(18px,4.2vw,34px);padding-top:4px;
+  box-shadow:0 0 0 6px var(--green),0 0 0 11px var(--cream),0 8px 0 11px rgba(90,5,10,.35);transition:transform .15s}
+.hub:hover{transform:translate(-50%,-50%) scale(1.05)}
+.hub:active{transform:translate(-50%,-50%) scale(.96)}
+.hub:disabled{cursor:default;color:#d98a8c}
+.ticker{margin-top:30px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--cream);color:var(--red-ink);
+  border-radius:14px;padding:10px 20px;font-family:'Archivo Black';font-size:clamp(14px,2.6vw,20px);box-shadow:0 5px 0 var(--red-ink);max-width:92vw;text-align:center}
+.ticker small{font:700 11px Poppins;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.cta{text-transform:uppercase;margin-top:20px;font-family:'Luckiest Guy';font-size:30px;padding:14px 46px 10px;border:0;border-radius:999px;cursor:pointer;
+  background:var(--gold);color:var(--red-ink);box-shadow:0 7px 0 var(--gold-deep),0 14px 24px rgba(80,0,0,.3);transition:transform .1s, box-shadow .1s}
+.cta:active{transform:translateY(5px);box-shadow:0 2px 0 var(--gold-deep)}
+.cta:disabled{opacity:.6;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-top:18px;font:700 12px Poppins;letter-spacing:.08em;text-transform:uppercase}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.history{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;min-height:10px}
+.chip{background:rgba(0,0,0,.14);border-radius:999px;padding:5px 12px;font:500 12px Poppins}
+
+/* the list */
+.list-sec{margin-top:56px}
+.list-sec h2{text-transform:uppercase;font-family:'Luckiest Guy';font-weight:400;font-size:clamp(30px,5vw,48px);text-align:center;transform:rotate(-2deg);text-shadow:3px 3px 0 var(--red-deep),6px 6px 0 var(--red-ink)}
+.list-sec p.sub{text-align:center;font-size:13px;opacity:.9;margin:10px auto 18px;max-width:620px}
+.list-sec p.sub a{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.movie{display:flex;gap:10px;align-items:center;background:var(--cream);color:var(--red-ink);border-radius:12px;padding:10px 12px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(90,5,10,.45);transition:transform .12s;text-align:left;border:0;font:inherit}
+.movie:hover{transform:translateY(-2px) rotate(-.5deg)}
+.movie .rk{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:var(--cream);font-family:'Archivo Black';font-size:13px}
+.movie:nth-child(3n+2) .rk{background:var(--green)}
+.movie:nth-child(3n) .rk{background:var(--gold-deep)}
+.movie .t{font-weight:700;font-size:14px;line-height:1.2}
+.movie .y{font-size:11px;opacity:.75}
+.movie.seen{opacity:.45}
+.movie.seen .t{text-decoration:line-through}
+.list-actions{text-align:center;margin-top:16px}
+.ghost{background:none;border:2px solid var(--cream);color:var(--cream);border-radius:999px;padding:8px 18px;font:700 13px Poppins;cursor:pointer}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(60,0,6,.55);backdrop-filter:blur(3px);padding:18px}
+.modal.open{display:grid;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.card{position:relative;width:min(520px,100%);background:var(--cream);color:var(--red-ink);border-radius:26px;padding:34px 26px 26px;text-align:center;
+  box-shadow:0 10px 0 var(--red-ink),0 30px 60px rgba(0,0,0,.35);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.card .kicker{display:inline-block;background:var(--green);color:var(--cream);font:700 12px Poppins;letter-spacing:.25em;text-transform:uppercase;padding:6px 14px;border-radius:999px}
+.card h3{text-transform:uppercase;font-family:'Luckiest Guy';font-weight:400;font-size:clamp(34px,8vw,52px);line-height:.95;margin:16px 0 8px;color:var(--red);text-shadow:3px 3px 0 #F3C9C0}
+.card .meta{font:700 13px Poppins;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.card .msg{font-size:15px;margin-top:10px;line-height:1.45}
+.duo{display:grid;gap:10px;margin:16px 0 4px}
+.duo .slot{background:#fff;border-radius:14px;padding:14px;box-shadow:inset 0 0 0 3px var(--red);font-family:'Archivo Black';font-size:clamp(16px,4vw,22px);color:var(--red-ink);min-height:62px;display:grid;place-items:center}
+.duo .slot small{display:block;font:700 11px Poppins;letter-spacing:.12em;color:var(--green);text-transform:uppercase}
+.duo .and{text-transform:uppercase;font-family:'Luckiest Guy';font-size:22px;color:var(--green)}
+.card .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn{border:0;border-radius:999px;padding:12px 22px;font:700 14px Poppins;cursor:pointer}
+.btn.primary{background:var(--red);color:var(--cream);box-shadow:0 4px 0 var(--red-ink)}
+.btn.sec{background:transparent;color:var(--red-ink);box-shadow:inset 0 0 0 2px var(--red-ink)}
+.card .icon{width:84px;height:84px;margin:-6px auto 0;display:block}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+footer{text-align:center;font-size:12px;opacity:.8;margin-top:40px}
+@media (max-width:560px){ .tab{letter-spacing:.2em;font-size:10px} .badge .big{font-size:20px} .player input{width:100px} }
+@media (prefers-reduced-motion:reduce){ .wheel-wrap .bulb{animation:none} }
+</style>
+</head>
+<body>
+<div id="decor"></div>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<main class="page">
+  <div class="topbar">
+    <div>
+      <div class="badge">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="13" cy="9" r="6" fill="#FFF4DE"/><rect x="6" y="16" width="14" height="22" rx="6" fill="#FFF4DE"/><circle cx="27" cy="9" r="6" fill="#FFF4DE"/><rect x="20" y="16" width="14" height="22" rx="6" fill="#FFF4DE"/></svg>
+        <div><span class="big">2+</span><br>VIEWERS<br>SNACKS REQUIRED</div>
+      </div>
+      <button class="mute" id="mute" aria-pressed="false">Sound: On</button>
+    </div>
+    <div class="tab">Spin · Watch · Repeat</div>
+  </div>
+
+  <h1><span class="l1">Christmas</span><span class="l2">Movie Wheel</span></h1>
+  <div class="ribbon">The fast-spinning, snack-fetching movie night decider</div>
+
+  <div class="players">
+    <div class="player p1"><label for="p1">Spinner</label><input id="p1" maxlength="14" value="Player 1"></div>
+    <button class="swap" id="swap" title="Pass the remote" aria-label="Swap spinner">⇄</button>
+    <div class="player p2"><label for="p2">Other person</label><input id="p2" maxlength="14" value="Player 2"></div>
+  </div>
+  <div class="turn" id="turn"></div>
+
+  <section class="stage">
+    <div class="wheel-wrap" id="wrap">
+      <div class="rim" id="rim"></div>
+      <svg class="pointer" id="pointer" viewBox="0 0 100 130" aria-hidden="true">
+        <defs><clipPath id="pc"><path d="M50 128 L12 40 A40 40 0 1 1 88 40 Z"/></clipPath></defs>
+        <path d="M50 128 L12 40 A40 40 0 1 1 88 40 Z" fill="#FFF4DE" stroke="#8E0E14" stroke-width="6"/>
+        <g clip-path="url(#pc)" fill="#E3262A">
+          <rect x="-40" y="20" width="200" height="14" transform="rotate(-30 50 60)"/>
+          <rect x="-40" y="50" width="200" height="14" transform="rotate(-30 50 60)"/>
+          <rect x="-40" y="80" width="200" height="14" transform="rotate(-30 50 60)"/>
+          <rect x="-40" y="110" width="200" height="14" transform="rotate(-30 50 60)"/>
+        </g>
+        <path d="M50 128 L12 40 A40 40 0 1 1 88 40 Z" fill="none" stroke="#8E0E14" stroke-width="6"/>
+        <path d="M50 12 l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#FFD23F" stroke="#8E0E14" stroke-width="3"/>
+      </svg>
+      <canvas id="wheel" width="1200" height="1200" aria-label="Christmas movie wheel"></canvas>
+      <button class="hub" id="hub">SPIN</button>
+    </div>
+
+    <div class="ticker" id="ticker"><small>Up next</small><span id="tickerText">Hit spin. Santa's watching.</span></div>
+    <button class="cta" id="spinBtn">Spin the Wheel!</button>
+
+    <div class="legend">
+      <span><i style="background:#FFD23F"></i>Double Feature</span>
+      <span><i style="background:#2BB59A"></i>Snack Run</span>
+      <span><i style="background:#FFFFFF"></i>Try Again</span>
+    </div>
+    <div class="history" id="history"></div>
+  </section>
+
+  <section class="list-sec">
+    <h2>The Nice List: Top 50</h2>
+    <p class="sub">Ranked by List Obsession's <a href="https://www.listobsession.com/best-christmas-movies/" target="_blank" rel="noopener">300 Best Christmas Movies of All Time</a>, which averages 89 published rankings. Tap a movie you've already watched this season to take it off the wheel.</p>
+    <div class="grid" id="grid"></div>
+    <div class="list-actions"><button class="ghost" id="reset">Put every movie back on the wheel</button></div>
+  </section>
+
+  <footer>Made for movie night. Whoever loses the spin is on cocoa duty.</footer>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+
+<script>
+const MOVIES = [
+ ["It's a Wonderful Life",1946,"Classic"],["Elf",2003,"Comedy"],["A Christmas Story",1983,"Comedy"],["Home Alone",1990,"Comedy"],
+ ["Miracle on 34th Street",1947,"Classic"],["Die Hard",1988,"Action"],["National Lampoon's Christmas Vacation",1989,"Comedy","Christmas Vacation"],
+ ["The Nightmare Before Christmas",1993,"Animated","Nightmare Before Xmas"],["The Muppet Christmas Carol",1992,"Family","Muppet Christmas Carol"],
+ ["White Christmas",1954,"Musical"],["A Charlie Brown Christmas",1965,"Animated","Charlie Brown Xmas"],["The Santa Clause",1994,"Family"],
+ ["The Polar Express",2004,"Animated"],["Gremlins",1984,"Horror Comedy"],["Love Actually",2003,"Romance"],["Scrooged",1988,"Comedy"],
+ ["How the Grinch Stole Christmas",2000,"Family","The Grinch ('00)"],["Bad Santa",2003,"Comedy (R)"],["A Christmas Carol",1951,"Classic","A Christmas Carol ('51)"],
+ ["Rudolph the Red-Nosed Reindeer",1964,"Animated","Rudolph"],["The Holiday",2006,"Romance"],["The Shop Around the Corner",1940,"Classic","Shop Around the Corner"],
+ ["How the Grinch Stole Christmas!",1966,"Animated","Grinch ('66 Cartoon)"],["Klaus",2019,"Animated"],["Trading Places",1983,"Comedy"],
+ ["Meet Me in St. Louis",1944,"Musical"],["The Apartment",1960,"Classic"],["Carol",2015,"Drama"],["Home Alone 2: Lost in New York",1992,"Comedy","Home Alone 2"],
+ ["Edward Scissorhands",1990,"Fantasy"],["Little Women",2019,"Drama","Little Women ('19)"],["Batman Returns",1992,"Action"],["Arthur Christmas",2011,"Animated"],
+ ["Christmas in Connecticut",1945,"Classic","Xmas in Connecticut"],["Jingle All the Way",1996,"Comedy"],["Black Christmas",1974,"Horror"],["A Christmas Tale",2008,"Drama"],
+ ["Holiday Inn",1942,"Musical"],["Miracle on 34th Street",1994,"Family","Miracle on 34th ('94)"],["Tangerine",2015,"Comedy Drama"],
+ ["Little Women",1994,"Drama","Little Women ('94)"],["Happiest Season",2020,"Romance"],["The Best Man Holiday",2013,"Comedy Drama","Best Man Holiday"],
+ ["While You Were Sleeping",1995,"Romance"],["The Year Without a Santa Claus",1974,"Animated","Year Without a Santa"],["Kiss Kiss Bang Bang",2005,"Action"],
+ ["The Bishop's Wife",1947,"Classic"],["Tokyo Godfathers",2003,"Animated"],["Krampus",2015,"Horror"],["The Grinch",2018,"Animated","The Grinch ('18)"]
+].map((m,i)=>({rank:i+1,title:m[0],year:m[1],tag:m[2],short:m[3]||m[0]}));
+
+const SPECIALS = {
+  again:{label:"TRY AGAIN", color:"#FFFFFF", text:"#E3262A"},
+  double:{label:"DOUBLE FEATURE", color:"#FFD23F", text:"#8E0E14"},
+  snack:{label:"SNACK RUN", color:"#2BB59A", text:"#FFF4DE"}
+};
+const SPECIAL_ORDER = ["double","snack","again","double","snack","again"];
+const SPECIAL_WEIGHT = 2.5;
+const MOVIE_COLORS = [["#E3262A","#FFF4DE"],["#FFF4DE","#B5141B"],["#0F8A5C","#FFF4DE"]];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){try{const v=localStorage.getItem("xmw_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("xmw_"+k,JSON.stringify(v))}catch(e){}}
+};
+let seen = new Set(store.get("seen",[]));
+let segs = [], rotation = 0, spinning = false, muted = store.get("muted",false);
+let history = [];
+
+/* ---------- sound ---------- */
+let ac;
+function audio(){ if(!ac){ try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(ac&&ac.state==="suspended")ac.resume(); return ac; }
+function tone(freq,start,dur,type="sine",vol=.18){
+  const a=audio(); if(!a||muted) return;
+  const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.value=freq;
+  const t=a.currentTime+start; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02);
+}
+const bell=(f,s,d=.9)=>{tone(f,s,d,"sine",.16);tone(f*2.01,s,d*.6,"sine",.05);tone(f*3,s,d*.3,"triangle",.03)};
+const sfx={
+  tick(){tone(1500,0,.035,"square",.05)},
+  movie(){[1046.5,1318.5,1568,2093].forEach((f,i)=>bell(f,i*.11));bell(1568,.5,1.4);bell(2093,.5,1.4)},
+  double(){[784,988,1175,1568,1175,1568].forEach((f,i)=>bell(f,i*.09,.6));bell(2093,.6,1.5)},
+  snack(){[659,880,659,988].forEach((f,i)=>tone(f,i*.13,.18,"triangle",.14))},
+  again(){tone(392,0,.35,"triangle",.15);tone(370,.3,.35,"triangle",.15);tone(311,.6,.7,"triangle",.15)},
+  shuffle(){tone(900+Math.random()*500,0,.04,"square",.035)}
+};
+$("mute").onclick=()=>{muted=!muted;store.set("muted",muted);syncMute()};
+function syncMute(){$("mute").textContent="Sound: "+(muted?"Off":"On");$("mute").setAttribute("aria-pressed",muted)}
+
+/* ---------- build wheel ---------- */
+function available(){return MOVIES.filter(m=>!seen.has(m.rank))}
+function buildSegs(){
+  const list=available(); segs=[];
+  const gap = list.length/SPECIAL_ORDER.length;
+  const pos = SPECIAL_ORDER.map((_,k)=>Math.max(1,Math.round(gap*(k+.5))));
+  let si=0;
+  list.forEach((m,i)=>{
+    segs.push({type:"movie",movie:m,w:1,colors:MOVIE_COLORS[i%3]});
+    while(si<SPECIAL_ORDER.length && i+1>=pos[si]){ segs.push({type:SPECIAL_ORDER[si++],w:SPECIAL_WEIGHT}); }
+  });
+  while(si<SPECIAL_ORDER.length){segs.push({type:SPECIAL_ORDER[si++],w:SPECIAL_WEIGHT})}
+  const total=segs.reduce((s,x)=>s+x.w,0); let a=0;
+  segs.forEach(s=>{s.start=a; s.size=s.w/total*Math.PI*2; a+=s.size});
+}
+function fitText(ctx,txt,maxW,size,min,font){
+  let s=size; ctx.font=`${s}px ${font}`;
+  while(ctx.measureText(txt).width>maxW && s>min){s--;ctx.font=`${s}px ${font}`}
+  if(ctx.measureText(txt).width>maxW){while(txt.length>3&&ctx.measureText(txt+"…").width>maxW)txt=txt.slice(0,-1);txt+="…"}
+  return txt;
+}
+function drawWheel(){
+  const c=$("wheel"), ctx=c.getContext("2d"), W=c.width, cx=W/2, R=W/2-4;
+  ctx.clearRect(0,0,W,W);
+  segs.forEach(s=>{
+    const a0=-Math.PI/2+s.start, a1=a0+s.size, mid=a0+s.size/2;
+    const sp=SPECIALS[s.type];
+    ctx.beginPath(); ctx.moveTo(cx,cx); ctx.arc(cx,cx,R,a0,a1); ctx.closePath();
+    ctx.fillStyle = sp?sp.color:s.colors[0]; ctx.fill();
+    ctx.strokeStyle="rgba(142,14,20,.55)"; ctx.lineWidth=2; ctx.stroke();
+    if(sp){ // candy stripe sparkle on special slices
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle= s.type==="again"?"rgba(227,38,42,.12)":"rgba(255,255,255,.22)"; ctx.lineWidth=10;
+      for(let r=170;r<R;r+=46){ctx.beginPath();ctx.arc(cx,cx,r,a0,a1);ctx.stroke()}
+      ctx.restore();
+    }
+    ctx.save(); ctx.translate(cx,cx); ctx.rotate(mid); ctx.textAlign="right"; ctx.textBaseline="middle";
+    if(sp){
+      ctx.fillStyle=sp.text; const t=fitText(ctx,"★ "+sp.label,R-200,34,18,"'Luckiest Guy'"); ctx.fillText(t,R-26,3);
+    }else{
+      ctx.fillStyle=s.colors[1]; const t=fitText(ctx,s.movie.short,R-250,20,13,"'Archivo Black'"); ctx.fillText(t,R-26,1);
+    }
+    ctx.restore();
+  });
+  // inner ring
+  ctx.beginPath(); ctx.arc(cx,cx,R,0,Math.PI*2); ctx.lineWidth=8; ctx.strokeStyle="#8E0E14"; ctx.stroke();
+}
+function placeBulbs(){
+  const rim=$("rim"); rim.innerHTML=""; const n=28;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2, b=document.createElement("div"); b.className="bulb"+(i%2?" g":"");
+    b.style.left=(50+46.6*Math.cos(a))+"%"; b.style.top=(50+46.6*Math.sin(a))+"%"; rim.appendChild(b)}
+}
+
+/* ---------- spin ---------- */
+function segAtPointer(rot){
+  let p=((-rot)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  for(let i=0;i<segs.length;i++){if(p>=segs[i].start&&p<segs[i].start+segs[i].size)return i}
+  return segs.length-1;
+}
+function setRot(r){rotation=r;$("wheel").style.transform=`rotate(${r}rad)`}
+function labelFor(s){return SPECIALS[s.type]?"★ "+SPECIALS[s.type].label+" ★":s.movie.title}
+function spin(){
+  if(spinning||$("modal").classList.contains("open"))return;
+  if(available().length<1){alert("You've watched them all! Put some movies back on the wheel.");return}
+  audio(); spinning=true; $("wrap").classList.add("spinning"); $("hub").disabled=$("spinBtn").disabled=true;
+  const total=segs.reduce((s,x)=>s+x.w,0); let r=Math.random()*total, idx=0;
+  for(;idx<segs.length;idx++){r-=segs[idx].w;if(r<=0)break}
+  idx=Math.min(idx,segs.length-1);
+  const s=segs[idx], target=s.start+s.size*(0.15+Math.random()*0.7);
+  const TAU=Math.PI*2, base=rotation;
+  const delta=((-target-base)%TAU+TAU)%TAU + TAU*(6+Math.floor(Math.random()*3));
+  const dur=5200+Math.random()*1400, t0=performance.now(); let last=segAtPointer(base);
+  const ptr=$("pointer");
+  (function frame(now){
+    const t=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-t,4);
+    setRot(base+delta*e);
+    const cur=segAtPointer(rotation);
+    if(cur!==last){last=cur;sfx.tick();ptr.classList.remove("tick");void ptr.offsetWidth;ptr.classList.add("tick");$("tickerText").textContent=labelFor(segs[cur]);$("ticker").firstElementChild.textContent="Passing"}
+    if(t<1)requestAnimationFrame(frame); else land(segs[segAtPointer(rotation)]);
+  })(t0);
+}
+function land(s){
+  spinning=false; $("wrap").classList.remove("spinning"); $("hub").disabled=$("spinBtn").disabled=false;
+  $("ticker").firstElementChild.textContent="Landed on"; $("tickerText").textContent=labelFor(s);
+  const spinner=name(1), other=name(2);
+  if(s.type==="movie"){ sfx.movie(); confetti(); addHistory(s.movie.title); showMovie(s.movie,spinner); }
+  else if(s.type==="double"){ sfx.double(); confetti(260); showDouble(spinner); }
+  else if(s.type==="snack"){ sfx.snack(); showSnack(spinner,other); addHistory("Snack run: "+other); }
+  else { sfx.again(); showAgain(spinner); }
+}
+
+/* ---------- modals ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function name(n){const v=$("p"+n).value.trim();return v||(n===1?"The spinner":"The other person")}
+function openModal(html){$("card").innerHTML=html;$("modal").classList.add("open");const b=$("card").querySelector(".btn.primary");if(b)b.focus()}
+function closeModal(){$("modal").classList.remove("open")}
+function afterClose(swap=true){closeModal(); if(swap)swapPlayers()}
+const ICONS={
+  star:`<svg class="icon" viewBox="0 0 100 100"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#FFD23F" stroke="#8E0E14" stroke-width="4" stroke-linejoin="round"/></svg>`,
+  cocoa:`<svg class="icon" viewBox="0 0 100 100"><path d="M30 18c-4 6 4 8 0 14M46 14c-4 6 4 8 0 14M62 18c-4 6 4 8 0 14" stroke="#B5141B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 38h60l-6 46a8 8 0 0 1-8 7H32a8 8 0 0 1-8-7z" fill="#E3262A" stroke="#8E0E14" stroke-width="4"/><path d="M78 46h6a10 10 0 0 1 0 20h-8" fill="none" stroke="#8E0E14" stroke-width="6"/><circle cx="34" cy="38" r="7" fill="#fff"/><circle cx="48" cy="36" r="7" fill="#fff"/><circle cx="62" cy="38" r="7" fill="#fff"/><path d="M22 56h52" stroke="#FFF4DE" stroke-width="6"/></svg>`,
+  again:`<svg class="icon" viewBox="0 0 100 100"><path d="M20 90 L46 24 a14 14 0 0 1 26 2 l2 6" fill="none" stroke="#8E0E14" stroke-width="16" stroke-linecap="round"/><path d="M20 90 L46 24 a14 14 0 0 1 26 2 l2 6" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M20 90 L46 24 a14 14 0 0 1 26 2 l2 6" fill="none" stroke="#E3262A" stroke-width="10" stroke-dasharray="9 9" stroke-linecap="butt"/></svg>`,
+  film:`<svg class="icon" viewBox="0 0 100 100"><rect x="10" y="22" width="80" height="56" rx="8" fill="#0F8A5C" stroke="#8E0E14" stroke-width="4"/><g fill="#FFF4DE">${[18,32,46,60,74].map(x=>`<rect x="${x}" y="27" width="8" height="7" rx="2"/><rect x="${x}" y="66" width="8" height="7" rx="2"/>`).join("")}</g><rect x="20" y="38" width="26" height="24" rx="3" fill="#FFD23F"/><rect x="54" y="38" width="26" height="24" rx="3" fill="#FFD23F"/></svg>`
+};
+function showMovie(m,spinner){
+  openModal(`${ICONS.star}<span class="kicker">${esc(spinner)} spun</span>
+   <h3>${esc(m.title)}</h3><div class="meta">${m.year} · ${esc(m.tag)} · #${m.rank} on the Nice List</div>
+   <p class="msg">Blankets on. Lights off. Phones down.</p>
+   <div class="btns"><button class="btn primary" data-act="close">Let's watch it</button><button class="btn sec" data-act="seen" data-rank="${m.rank}">Seen it, remove it</button></div>`);
+}
+function showAgain(spinner){
+  openModal(`${ICONS.again}<span class="kicker">Not so fast</span><h3>Try Again!</h3>
+   <p class="msg">The elves say no. ${esc(spinner)}, give it another whirl.</p>
+   <div class="btns"><button class="btn primary" data-act="respin">Spin again</button></div>`);
+}
+function showSnack(spinner,other){
+  openModal(`${ICONS.cocoa}<span class="kicker">Snack run</span><h3>${esc(other)}, go get snacks!</h3>
+   <p class="msg">Popcorn, cocoa, cookies, the good stuff. ${esc(spinner)} holds the remote and spins for the movie while you're gone.</p>
+   <div class="btns"><button class="btn primary" data-act="respin-keep">On it. Spin for the movie</button></div>`);
+}
+function showDouble(spinner){
+  const list=available();
+  if(list.length<2){ openModal(`${ICONS.film}<h3>Double Feature!</h3><p class="msg">Only one movie left on the wheel. Put some back to unlock the double feature.</p><div class="btns"><button class="btn primary" data-act="close">OK</button></div>`); return; }
+  openModal(`${ICONS.film}<span class="kicker">Bonus round</span><h3>Double Feature!</h3>
+   <div class="duo"><div class="slot" id="s1">…</div><div class="and">+</div><div class="slot" id="s2">…</div></div>
+   <div class="btns" id="dbtns" style="visibility:hidden"><button class="btn primary" data-act="close">Two movies it is</button><button class="btn sec" data-act="redouble">Reroll both</button></div>`);
+  rollDouble();
+}
+function rollDouble(){
+  const list=available(); const pick=[...list].sort(()=>Math.random()-.5).slice(0,2);
+  const s1=$("s1"), s2=$("s2"); $("dbtns").style.visibility="hidden";
+  let n=0; const steps=22;
+  (function step(){
+    n++;
+    if(n<steps){ s1.textContent=list[Math.random()*list.length|0].title; if(n<steps)s2.textContent=list[Math.random()*list.length|0].title; sfx.shuffle(); setTimeout(step,40+n*n*0.6); }
+    else{
+      const fmt=(m,k)=>`<div><small>Movie ${k} · ${m.year}</small>${esc(m.title)}</div>`;
+      s1.innerHTML=fmt(pick[0],1); s2.innerHTML=fmt(pick[1],2); sfx.movie(); confetti(140);
+      addHistory("Double: "+pick[0].title+" + "+pick[1].title); $("dbtns").style.visibility="visible";
+    }
+  })();
+}
+$("modal").addEventListener("click",e=>{
+  if(e.target.id==="modal"){afterClose();return}
+  const b=e.target.closest("[data-act]"); if(!b)return; const act=b.dataset.act;
+  if(act==="close")afterClose();
+  else if(act==="seen"){toggleSeen(+b.dataset.rank,true);afterClose()}
+  else if(act==="respin"){closeModal();setTimeout(spin,250)}
+  else if(act==="respin-keep"){closeModal();setTimeout(spin,250)}
+  else if(act==="redouble"){rollDouble()}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("modal").classList.contains("open"))afterClose();
+  if(e.code==="Space"&&!$("modal").classList.contains("open")&&document.activeElement.tagName!=="INPUT"){e.preventDefault();spin()}
+});
+
+/* ---------- players ---------- */
+function swapPlayers(){const a=$("p1").value;$("p1").value=$("p2").value;$("p2").value=a;savePlayers()}
+function savePlayers(){store.set("players",[$("p1").value,$("p2").value]);$("turn").innerHTML=`<b>${esc(name(1))}</b> is spinning. If it's a snack run, ${esc(name(2))} goes.`}
+$("swap").onclick=swapPlayers; $("p1").oninput=$("p2").oninput=savePlayers;
+{const p=store.get("players",null); if(p){$("p1").value=p[0];$("p2").value=p[1]}}
+
+/* ---------- list ---------- */
+function renderGrid(){
+  $("grid").innerHTML=MOVIES.map(m=>`<button class="movie${seen.has(m.rank)?" seen":""}" data-rank="${m.rank}" title="${seen.has(m.rank)?"Put back on the wheel":"Mark as watched"}"><span class="rk">${m.rank}</span><span><div class="t">${esc(m.title)}</div><div class="y">${m.year} · ${esc(m.tag)}</div></span></button>`).join("");
+}
+function toggleSeen(rank,force){
+  if(force===true||!seen.has(rank))seen.add(rank); else seen.delete(rank);
+  store.set("seen",[...seen]); buildSegs(); drawWheel(); renderGrid();
+}
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".movie");if(b&&!spinning)toggleSeen(+b.dataset.rank)});
+$("reset").onclick=()=>{if(spinning)return;seen.clear();store.set("seen",[]);buildSegs();drawWheel();renderGrid()};
+function addHistory(t){history.unshift(t);history=history.slice(0,5);$("history").innerHTML=history.map(h=>`<span class="chip">${esc(h)}</span>`).join("")}
+
+/* ---------- confetti ---------- */
+const cf=$("confetti"), cfx=cf.getContext("2d"); let bits=[], cfRun=false;
+function sizeCanvases(){[cf,$("snow")].forEach(c=>{c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio})}
+function confetti(n=180){
+  const cols=["#FFD23F","#FFF4DE","#0F8A5C","#2BB59A","#E3262A","#ffffff"];
+  for(let i=0;i<n;i++)bits.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-6,
+    r:Math.random()*Math.PI,vr:(Math.random()-.5)*.4,w:6+Math.random()*7,h:4+Math.random()*5,c:cols[Math.random()*cols.length|0],star:Math.random()<.2,life:0});
+  if(!cfRun){cfRun=true;requestAnimationFrame(cfLoop)}
+}
+function cfLoop(){
+  const d=devicePixelRatio; cfx.setTransform(d,0,0,d,0,0); cfx.clearRect(0,0,innerWidth,innerHeight);
+  bits.forEach(b=>{b.vy+=.45;b.vx*=.985;b.x+=b.vx;b.y+=b.vy;b.r+=b.vr;b.life++;
+    cfx.save();cfx.translate(b.x,b.y);cfx.rotate(b.r);cfx.fillStyle=b.c;
+    if(b.star){cfx.font="16px serif";cfx.fillText("★",-6,6)}else cfx.fillRect(-b.w/2,-b.h/2,b.w,b.h);cfx.restore()});
+  bits=bits.filter(b=>b.y<innerHeight+40&&b.life<400);
+  if(bits.length)requestAnimationFrame(cfLoop);else{cfRun=false;cfx.clearRect(0,0,innerWidth,innerHeight)}
+}
+
+/* ---------- snow + decor ---------- */
+const sn=$("snow"), snx=sn.getContext("2d"); let flakes=[];
+function initSnow(){flakes=Array.from({length:Math.min(70,innerWidth/14|0)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1.5+Math.random()*3.5,v:.3+Math.random()*.9,s:Math.random()*6}))}
+function snowLoop(t){
+  const d=devicePixelRatio; snx.setTransform(d,0,0,d,0,0); snx.clearRect(0,0,innerWidth,innerHeight); snx.fillStyle="rgba(255,244,222,.85)";
+  flakes.forEach(f=>{f.y+=f.v;f.x+=Math.sin(t/1400+f.s)*.35;if(f.y>innerHeight+6){f.y=-6;f.x=Math.random()*innerWidth}snx.beginPath();snx.arc(f.x,f.y,f.r,0,7);snx.fill()});
+  requestAnimationFrame(snowLoop);
+}
+const FLAKE=`<svg viewBox="0 0 40 40"><g stroke="#FFF4DE" stroke-width="3" stroke-linecap="round" fill="none">${[0,60,120].map(a=>`<g transform="rotate(${a} 20 20)"><path d="M20 3v34"/><path d="M14 7l6 5 6-5M14 33l6-5 6 5"/></g>`).join("")}</g></svg>`;
+const STAR=`<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#FFD23F"/></svg>`;
+const ORN=`<svg viewBox="0 0 60 80"><path d="M30 0v10" stroke="#FFD23F" stroke-width="2"/><rect x="23" y="9" width="14" height="9" rx="2" fill="#FFD23F"/><circle cx="30" cy="46" r="28" fill="#0F8A5C"/><path d="M6 40c8 8 16-8 24 0s16-8 24 0M5 54c8 8 16-8 24 0s16-8 24 0" stroke="#FFF4DE" stroke-width="3" fill="none"/></svg>`;
+const CANE=`<svg viewBox="0 0 50 100"><path d="M14 96V30a14 14 0 0 1 28 0v6" fill="none" stroke="#FFF4DE" stroke-width="10" stroke-linecap="round"/><path d="M14 96V30a14 14 0 0 1 28 0v6" fill="none" stroke="#B5141B" stroke-width="10" stroke-dasharray="7 9"/></svg>`;
+const HOLLY=`<svg viewBox="0 0 80 50"><path d="M38 28C30 8 14 4 2 10c6 4 4 10 10 12-4 4 0 8 4 8 6 0 14-4 22-2z" fill="#0F8A5C"/><path d="M42 28C50 8 66 4 78 10c-6 4-4 10-10 12 4 4 0 8-4 8-6 0-14-4-22-2z" fill="#0A6343"/><circle cx="36" cy="34" r="6" fill="#B5141B"/><circle cx="46" cy="36" r="6" fill="#B5141B"/><circle cx="41" cy="27" r="5" fill="#B5141B"/></svg>`;
+const HAT=`<svg viewBox="0 0 100 70"><path d="M10 52C20 14 52 4 76 14c10 4 14 14 12 24-8-6-18-8-24-4L40 52z" fill="#B5141B"/><rect x="4" y="46" width="64" height="16" rx="8" fill="#FFF4DE"/><circle cx="88" cy="42" r="9" fill="#FFF4DE"/></svg>`;
+function decor(){
+  const d=$("decor"); let html="";
+  const put=(svg,x,y,s,r=0,o=1)=>html+=`<div style="position:absolute;left:${x}%;top:${y}px;width:${s}px;transform:rotate(${r}deg);opacity:${o}">${svg}</div>`;
+  const H=Math.max(document.body.scrollHeight,innerHeight);
+  const wide=innerWidth>700; if(wide){put(ORN,30,70,48,-12); put(HAT,84,150,90,14);} put(HOLLY,48,8,70,0); put(CANE,90,560,40,18); put(HOLLY,3,620,64,-20);
+  put(ORN,88,880,44,10); put(CANE,4,980,38,-14); put(HAT,2,1500,80,-10);
+  for(let i=0;i<26;i++)put(FLAKE,Math.random()*96,Math.random()*1800,14+Math.random()*16,Math.random()*60,.9);
+  for(let i=0;i<14;i++)put(STAR,Math.random()*96,Math.random()*1800,12+Math.random()*12,Math.random()*40);
+  for(let i=0;i<34;i++)html+=`<div style="position:absolute;left:${Math.random()*98}%;top:${Math.random()*1800}px;width:${3+Math.random()*3}px;height:${30+Math.random()*50}px;background:#FFF4DE;opacity:.55;border-radius:3px;transform:rotate(${-70+Math.random()*140}deg)"></div>`;
+  for(let i=0;i<40;i++){const s=5+Math.random()*9;html+=`<div style="position:absolute;left:${Math.random()*98}%;top:${Math.random()*1800}px;width:${s}px;height:${s}px;border-radius:50%;background:#FFF4DE;opacity:.9"></div>`}
+  d.innerHTML=html; d.style.position="absolute"; d.style.height=H+"px";
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  syncMute(); savePlayers(); placeBulbs(); renderGrid(); sizeCanvases(); initSnow(); requestAnimationFrame(snowLoop);
+  try{await Promise.all([document.fonts.load("34px 'Luckiest Guy'"),document.fonts.load("20px 'Archivo Black'")])}catch(e){}
+  buildSegs(); drawWheel(); setRot(Math.random()*Math.PI*2); decor();
+  $("hub").onclick=spin; $("spinBtn").onclick=spin;
+  addEventListener("resize",()=>{sizeCanvases();initSnow()});
+}
+boot();
+</script>
+</body>
+</html>
