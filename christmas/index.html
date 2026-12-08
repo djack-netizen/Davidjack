@@ -39,12 +39,15 @@ body{
 .mute{background:none;border:2px solid var(--cream);color:var(--cream);border-radius:999px;padding:6px 12px;font:700 12px Poppins;cursor:pointer;margin-top:8px}
 
 /* title */
-h1{text-transform:uppercase;font-family:'Luckiest Guy',cursive;font-weight:400;text-align:center;line-height:.86;margin:10px 0 4px;transform:rotate(-5deg)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;margin-top:4px}
+.fam{width:clamp(140px,38vw,400px);height:auto;filter:drop-shadow(0 10px 0 rgba(90,5,10,.35));animation:bob 4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:rotate(-1.5deg) translateY(0)}50%{transform:rotate(1.5deg) translateY(-6px)}}
+h1{text-transform:uppercase;font-family:'Luckiest Guy',cursive;font-weight:400;text-align:center;line-height:.88;margin:10px 0 4px;transform:rotate(-5deg)}
 h1 span{display:block;color:var(--cream);
   text-shadow:4px 4px 0 var(--red-deep),8px 8px 0 var(--red-ink),0 0 30px rgba(0,0,0,.08)}
-h1 .l0{font-size:clamp(28px,5.2vw,56px);margin-left:-18%;color:var(--gold);text-shadow:3px 3px 0 var(--red-deep),6px 6px 0 var(--red-ink)}
-h1 .l1{font-size:clamp(46px,9.5vw,104px)}
-h1 .l2{font-size:clamp(46px,9.5vw,104px);margin-left:6%}
+h1 .l0{font-size:clamp(42px,11vw,124px);color:var(--gold);text-shadow:4px 4px 0 var(--red-deep),8px 8px 0 var(--red-ink)}
+h1 .l1{font-size:clamp(30px,8vw,92px)}
+h1 .l2{font-size:clamp(30px,8vw,92px)}
 .ribbon{position:relative;margin:26px auto 0;width:fit-content;max-width:min(94%,560px);background:var(--red-deep);
   padding:10px 34px;font-family:'Archivo Black';font-size:clamp(13px,2.2vw,20px);text-align:center;line-height:1.15;
   clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%);text-transform:uppercase;letter-spacing:.01em}
@@ -84,7 +87,13 @@ canvas#wheel{position:absolute;inset:6.5%;width:87%;height:87%;border-radius:50%
 .ticker{margin-top:30px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--cream);color:var(--red-ink);
   border-radius:14px;padding:10px 20px;font-family:'Archivo Black';font-size:clamp(14px,2.6vw,20px);box-shadow:0 5px 0 var(--red-ink);max-width:92vw;text-align:center}
 .ticker small{font:700 11px Poppins;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
-.cta{text-transform:uppercase;margin-top:20px;font-family:'Luckiest Guy';font-size:30px;padding:14px 46px 10px;border:0;border-radius:999px;cursor:pointer;
+.cta-wrap{position:relative;margin-top:26px;padding:18px;border-radius:999px;background:var(--red-ink);box-shadow:0 8px 0 rgba(70,3,8,.55),0 18px 30px rgba(60,0,0,.3)}
+.cta-lights{position:absolute;inset:0;pointer-events:none}
+.cl{position:absolute;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);background:var(--gold);animation:chase .9s infinite}
+.cl.c{background:var(--cream)}
+@keyframes chase{0%,33%{opacity:1;box-shadow:0 0 10px 3px rgba(255,220,120,.95)}34%,100%{opacity:.28;box-shadow:none}}
+.cta-wrap.spinning .cl{animation-duration:.27s}
+.cta{position:relative;text-transform:uppercase;font-family:'Luckiest Guy';font-size:30px;padding:14px 46px 10px;border:0;border-radius:999px;cursor:pointer;
   background:var(--gold);color:var(--red-ink);box-shadow:0 7px 0 var(--gold-deep),0 14px 24px rgba(80,0,0,.3);transition:transform .1s, box-shadow .1s}
 .cta:active{transform:translateY(5px);box-shadow:0 2px 0 var(--gold-deep)}
 .cta:disabled{opacity:.6;cursor:default}
@@ -155,15 +164,8 @@ footer{text-align:center;font-size:12px;opacity:.8;margin-top:40px}
     <div class="tab">Spin · Watch · Repeat</div>
   </div>
 
-  <h1><span class="l0">The Jacks</span><span class="l1">Christmas</span><span class="l2">Movie Wheel</span></h1>
+  <div class="hero"><h1><span class="l0">The Jacks</span><span class="l1">Christmas</span><span class="l2">Movie Wheel</span></h1><img class="fam" src="jacks.webp" alt="The Jacks in Christmas sweaters with their dog" width="900" height="906"></div>
   <div class="ribbon">The fast-spinning, snack-fetching movie night decider</div>
-
-  <div class="players">
-    <div class="player p1"><label for="p1">Spinner</label><input id="p1" maxlength="14" value="Player 1"></div>
-    <button class="swap" id="swap" title="Pass the remote" aria-label="Swap spinner">⇄</button>
-    <div class="player p2"><label for="p2">Other person</label><input id="p2" maxlength="14" value="Player 2"></div>
-  </div>
-  <div class="turn" id="turn"></div>
 
   <section class="stage">
     <div class="wheel-wrap" id="wrap">
@@ -185,7 +187,7 @@ footer{text-align:center;font-size:12px;opacity:.8;margin-top:40px}
     </div>
 
     <div class="ticker" id="ticker"><small>Up next</small><span id="tickerText">Hit spin. Santa's watching.</span></div>
-    <button class="cta" id="spinBtn">Spin the Wheel!</button>
+    <div class="cta-wrap" id="ctaWrap"><div class="cta-lights" id="ctaLights"></div><button class="cta" id="spinBtn">Spin the Wheel!</button></div>
 
     <div class="legend">
       <span><i style="background:#FFD23F"></i>Double Feature</span>
@@ -318,6 +320,21 @@ function placeBulbs(){
     b.style.left=(50+46.6*Math.cos(a))+"%"; b.style.top=(50+46.6*Math.sin(a))+"%"; rim.appendChild(b)}
 }
 
+function placeCtaLights(){
+  const w=$("ctaWrap"), L=$("ctaLights"), W=w.offsetWidth, H=w.offsetHeight; if(!W)return;
+  const r=H/2, m=9, rr=r-m, straight=W-2*r, P=2*straight+2*Math.PI*rr, n=Math.max(12,Math.round(P/24));
+  let html="";
+  for(let i=0;i<n;i++){
+    let d=i*P/n, x, y;
+    if(d<straight){x=r+d;y=m}
+    else if((d-=straight)<Math.PI*rr){const a=-Math.PI/2+d/rr;x=W-r+rr*Math.cos(a);y=r+rr*Math.sin(a)}
+    else if((d-=Math.PI*rr)<straight){x=W-r-d;y=H-m}
+    else{d-=straight;const a=Math.PI/2+d/rr;x=r+rr*Math.cos(a);y=r+rr*Math.sin(a)}
+    html+=`<i class="cl${i%2?" c":""}" style="left:${x}px;top:${y}px;animation-delay:${-(i%3)*0.3}s"></i>`;
+  }
+  L.innerHTML=html;
+}
+
 /* ---------- spin ---------- */
 function segAtPointer(rot){
   let p=((-rot)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
@@ -329,7 +346,7 @@ function labelFor(s){return SPECIALS[s.type]?"★ "+SPECIALS[s.type].label+" ★
 function spin(){
   if(spinning||$("modal").classList.contains("open"))return;
   if(available().length<1){alert("You've watched them all! Put some movies back on the wheel.");return}
-  audio(); spinning=true; $("wrap").classList.add("spinning"); $("hub").disabled=$("spinBtn").disabled=true;
+  audio(); spinning=true; $("wrap").classList.add("spinning"); $("ctaWrap").classList.add("spinning"); $("hub").disabled=$("spinBtn").disabled=true;
   const total=segs.reduce((s,x)=>s+x.w,0); let r=Math.random()*total, idx=0;
   for(;idx<segs.length;idx++){r-=segs[idx].w;if(r<=0)break}
   idx=Math.min(idx,segs.length-1);
@@ -347,44 +364,42 @@ function spin(){
   })(t0);
 }
 function land(s){
-  spinning=false; $("wrap").classList.remove("spinning"); $("hub").disabled=$("spinBtn").disabled=false;
+  spinning=false; $("wrap").classList.remove("spinning"); $("ctaWrap").classList.remove("spinning"); $("hub").disabled=$("spinBtn").disabled=false;
   $("ticker").firstElementChild.textContent="Landed on"; $("tickerText").textContent=labelFor(s);
-  const spinner=name(1), other=name(2);
-  if(s.type==="movie"){ sfx.movie(); confetti(); addHistory(s.movie.title); showMovie(s.movie,spinner); }
-  else if(s.type==="double"){ sfx.double(); confetti(260); showDouble(spinner); }
-  else if(s.type==="snack"){ sfx.snack(); showSnack(spinner,other); addHistory("Snack run: "+other); }
-  else { sfx.again(); showAgain(spinner); }
+  if(s.type==="movie"){ sfx.movie(); confetti(); addHistory(s.movie.title); showMovie(s.movie); }
+  else if(s.type==="double"){ sfx.double(); confetti(260); showDouble(); }
+  else if(s.type==="snack"){ sfx.snack(); showSnack(); addHistory("Snack run"); }
+  else { sfx.again(); showAgain(); }
 }
 
 /* ---------- modals ---------- */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function name(n){const v=$("p"+n).value.trim();return v||(n===1?"The spinner":"The other person")}
 function openModal(html){$("card").innerHTML=html;$("modal").classList.add("open");const b=$("card").querySelector(".btn.primary");if(b)b.focus()}
 function closeModal(){$("modal").classList.remove("open")}
-function afterClose(swap=true){closeModal(); if(swap)swapPlayers()}
+function afterClose(){closeModal()}
 const ICONS={
   star:`<svg class="icon" viewBox="0 0 100 100"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#FFD23F" stroke="#8E0E14" stroke-width="4" stroke-linejoin="round"/></svg>`,
   cocoa:`<svg class="icon" viewBox="0 0 100 100"><path d="M30 18c-4 6 4 8 0 14M46 14c-4 6 4 8 0 14M62 18c-4 6 4 8 0 14" stroke="#B5141B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 38h60l-6 46a8 8 0 0 1-8 7H32a8 8 0 0 1-8-7z" fill="#E3262A" stroke="#8E0E14" stroke-width="4"/><path d="M78 46h6a10 10 0 0 1 0 20h-8" fill="none" stroke="#8E0E14" stroke-width="6"/><circle cx="34" cy="38" r="7" fill="#fff"/><circle cx="48" cy="36" r="7" fill="#fff"/><circle cx="62" cy="38" r="7" fill="#fff"/><path d="M22 56h52" stroke="#FFF4DE" stroke-width="6"/></svg>`,
   again:`<svg class="icon" viewBox="0 0 100 100"><path d="M20 90 L46 24 a14 14 0 0 1 26 2 l2 6" fill="none" stroke="#8E0E14" stroke-width="16" stroke-linecap="round"/><path d="M20 90 L46 24 a14 14 0 0 1 26 2 l2 6" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M20 90 L46 24 a14 14 0 0 1 26 2 l2 6" fill="none" stroke="#E3262A" stroke-width="10" stroke-dasharray="9 9" stroke-linecap="butt"/></svg>`,
   film:`<svg class="icon" viewBox="0 0 100 100"><rect x="10" y="22" width="80" height="56" rx="8" fill="#0F8A5C" stroke="#8E0E14" stroke-width="4"/><g fill="#FFF4DE">${[18,32,46,60,74].map(x=>`<rect x="${x}" y="27" width="8" height="7" rx="2"/><rect x="${x}" y="66" width="8" height="7" rx="2"/>`).join("")}</g><rect x="20" y="38" width="26" height="24" rx="3" fill="#FFD23F"/><rect x="54" y="38" width="26" height="24" rx="3" fill="#FFD23F"/></svg>`
 };
-function showMovie(m,spinner){
-  openModal(`${ICONS.star}<span class="kicker">${esc(spinner)} spun</span>
+function showMovie(m){
+  openModal(`${ICONS.star}<span class="kicker">Tonight's pick</span>
    <h3>${esc(m.title)}</h3><div class="meta">${m.year} · ${esc(m.tag)} · #${m.rank} on the Nice List</div>
    <p class="msg">Blankets on. Lights off. Phones down.</p>
    <div class="btns"><button class="btn primary" data-act="close">Let's watch it</button><button class="btn sec" data-act="seen" data-rank="${m.rank}">Seen it, remove it</button></div>`);
 }
-function showAgain(spinner){
+function showAgain(){
   openModal(`${ICONS.again}<span class="kicker">Not so fast</span><h3>Try Again!</h3>
-   <p class="msg">The elves say no. ${esc(spinner)}, give it another whirl.</p>
+   <p class="msg">The elves say no. Give it another whirl.</p>
    <div class="btns"><button class="btn primary" data-act="respin">Spin again</button></div>`);
 }
-function showSnack(spinner,other){
-  openModal(`${ICONS.cocoa}<span class="kicker">Snack run</span><h3>${esc(other)}, go get snacks!</h3>
-   <p class="msg">Popcorn, cocoa, cookies, the good stuff. ${esc(spinner)} holds the remote and spins for the movie while you're gone.</p>
+function showSnack(){
+  openModal(`${ICONS.cocoa}<span class="kicker">Snack run</span><h3>The other person gets snacks!</h3>
+   <p class="msg">Popcorn, cocoa, cookies, the good stuff. You keep the remote and spin for the movie while they're gone.</p>
    <div class="btns"><button class="btn primary" data-act="respin-keep">On it. Spin for the movie</button></div>`);
 }
-function showDouble(spinner){
+function showDouble(){
   const list=available();
   if(list.length<2){ openModal(`${ICONS.film}<h3>Double Feature!</h3><p class="msg">Only one movie left on the wheel. Put some back to unlock the double feature.</p><div class="btns"><button class="btn primary" data-act="close">OK</button></div>`); return; }
   openModal(`${ICONS.film}<span class="kicker">Bonus round</span><h3>Double Feature!</h3>
@@ -419,12 +434,6 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&$("modal").classList.contains("open"))afterClose();
   if(e.code==="Space"&&!$("modal").classList.contains("open")&&document.activeElement.tagName!=="INPUT"){e.preventDefault();spin()}
 });
-
-/* ---------- players ---------- */
-function swapPlayers(){const a=$("p1").value;$("p1").value=$("p2").value;$("p2").value=a;savePlayers()}
-function savePlayers(){store.set("players",[$("p1").value,$("p2").value]);$("turn").innerHTML=`<b>${esc(name(1))}</b> is spinning. If it's a snack run, ${esc(name(2))} goes.`}
-$("swap").onclick=swapPlayers; $("p1").oninput=$("p2").oninput=savePlayers;
-{const p=store.get("players",null); if(p){$("p1").value=p[0];$("p2").value=p[1]}}
 
 /* ---------- list ---------- */
 function renderGrid(){
@@ -474,7 +483,7 @@ function decor(){
   const d=$("decor"); let html="";
   const put=(svg,x,y,s,r=0,o=1)=>html+=`<div style="position:absolute;left:${x}%;top:${y}px;width:${s}px;transform:rotate(${r}deg);opacity:${o}">${svg}</div>`;
   const H=Math.max(document.body.scrollHeight,innerHeight);
-  const wide=innerWidth>700; if(wide){put(ORN,30,70,48,-12); put(HAT,84,150,90,14);} put(HOLLY,48,8,70,0); put(CANE,90,560,40,18); put(HOLLY,3,620,64,-20);
+  const wide=innerWidth>700; if(wide){put(ORN,30,70,48,-12);} put(HOLLY,48,8,70,0); put(CANE,90,560,40,18); put(HOLLY,3,620,64,-20);
   put(ORN,88,880,44,10); put(CANE,4,980,38,-14); put(HAT,2,1500,80,-10);
   for(let i=0;i<26;i++)put(FLAKE,Math.random()*96,Math.random()*1800,14+Math.random()*16,Math.random()*60,.9);
   for(let i=0;i<14;i++)put(STAR,Math.random()*96,Math.random()*1800,12+Math.random()*12,Math.random()*40);
@@ -485,11 +494,11 @@ function decor(){
 
 /* ---------- boot ---------- */
 async function boot(){
-  syncMute(); savePlayers(); placeBulbs(); renderGrid(); sizeCanvases(); initSnow(); requestAnimationFrame(snowLoop);
+  syncMute(); placeBulbs(); placeCtaLights(); renderGrid(); sizeCanvases(); initSnow(); requestAnimationFrame(snowLoop);
   try{await Promise.all([document.fonts.load("34px 'Luckiest Guy'"),document.fonts.load("20px 'Archivo Black'")])}catch(e){}
   buildSegs(); drawWheel(); setRot(Math.random()*Math.PI*2); decor();
   $("hub").onclick=spin; $("spinBtn").onclick=spin;
-  addEventListener("resize",()=>{sizeCanvases();initSnow()});
+  addEventListener("resize",()=>{sizeCanvases();initSnow();placeCtaLights()});
 }
 boot();
 </script>
